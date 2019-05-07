@@ -778,6 +778,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue May 07 2019 CentOS Sources <bugs@centos.org> - 2.4.37-10.el8.centos
+- Apply debranding changes
+
 * Wed Feb 06 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-10
 - Resolves: #1672977 - state-dir corruption on reload 
 
