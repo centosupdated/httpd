@@ -784,6 +784,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue May 07 2019 CentOS Sources <bugs@centos.org> - 2.4.37-11.el8.centos
+- Apply debranding changes
+
 * Wed Apr 03 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-11
 - Resolves: #1695431 - CVE-2019-0211 httpd: privilege escalation
   from modules scripts
