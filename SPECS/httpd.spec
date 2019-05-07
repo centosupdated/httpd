@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 10%{?dist}
+Release: 11%{?dist}
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: index.html
@@ -109,6 +109,10 @@ Patch69: httpd-2.4.37-state-dir.patch
 
 # Security fixes
 Patch200: httpd-2.4.37-r1851471.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1694980
+Patch201: httpd-2.4.37-CVE-2019-0211.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1695025
+Patch202: httpd-2.4.37-CVE-2019-0215.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -274,6 +278,8 @@ interface for storing and accessing per-user session data.
 %patch69 -p1 -b .statedir
 
 %patch200 -p1 -b .r1851471
+%patch201 -p1 -b .CVE-2019-0211
+%patch202 -p1 -b .CVE-2019-0215
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -778,8 +784,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue May 07 2019 CentOS Sources <bugs@centos.org> - 2.4.37-10.el8.centos
-- Apply debranding changes
+* Wed Apr 03 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-11
+- Resolves: #1695431 - CVE-2019-0211 httpd: privilege escalation
+  from modules scripts
+- Resolves: #1696090 - CVE-2019-0215 httpd:2.4/httpd: mod_ssl: access control 
+  bypass when using per-location client certification authentication
 
 * Wed Feb 06 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-10
 - Resolves: #1672977 - state-dir corruption on reload 
