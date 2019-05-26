@@ -783,8 +783,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue May 21 2019 Alain Reguera Delgado <alain.reguera@gmail.com> - 2.4.37-12.el8.centos
+* Sun May 26 2019 Alain Reguera Delgado <alain.reguera@gmail.com> - 2.4.37-12.el8.centos
 - Remove index.html, add centos-noindex-8.0.tar.gz
+- Update welcome.conf to support content negotiation based on locale
 
 * Tue May 07 2019 CentOS Sources <bugs@centos.org> - 2.4.37-11.el8.centos
 - Apply debranding changes
