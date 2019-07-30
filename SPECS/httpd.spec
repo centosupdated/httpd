@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 12%{?dist}
+Release: 11%{?dist}
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: centos-noindex-8.0.tar.gz
@@ -783,7 +783,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Sun May 26 2019 Alain Reguera Delgado <alain.reguera@gmail.com> - 2.4.37-12.el8.centos
+* Sun May 26 2019 Alain Reguera Delgado <areguera@centosproject.org> - 2.4.37-11.el8.centos
 - Remove index.html, add centos-noindex-8.0.tar.gz
 - Update welcome.conf to support content negotiation based on locale
 
