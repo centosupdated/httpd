@@ -794,6 +794,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Fri Aug 02 2019 CentOS Sources <bugs@centos.org> - 2.4.37-12.el8.centos
+- Apply debranding changes
+
 * Wed Jun 12 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-12
 - Resolves: #1696142 - CVE-2019-0217 httpd:2.4/httpd: mod_auth_digest: access
   control bypass due to race condition
