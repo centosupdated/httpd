@@ -13,10 +13,10 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 11%{?dist}
+Release: 12%{?dist}
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
-Source1: centos-noindex-8.0.tar.gz
+Source1: index.html
 Source2: httpd.logrotate
 Source3: instance.conf
 Source4: httpd-ssl-pass-dialog
@@ -113,6 +113,10 @@ Patch200: httpd-2.4.37-r1851471.patch
 Patch201: httpd-2.4.37-CVE-2019-0211.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1695025
 Patch202: httpd-2.4.37-CVE-2019-0215.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1741860
+# https://bugzilla.redhat.com/show_bug.cgi?id=1741864
+# https://bugzilla.redhat.com/show_bug.cgi?id=1741868
+Patch203: httpd-2.4.34-CVE-2019-9511-and-9516-and-9517.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -280,6 +284,7 @@ interface for storing and accessing per-user session data.
 %patch200 -p1 -b .r1851471
 %patch201 -p1 -b .CVE-2019-0211
 %patch202 -p1 -b .CVE-2019-0215
+%patch203 -p1 -b .CVE-2019-9511-and-9516-and-9517
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -479,7 +484,8 @@ EOF
 
 # Handle contentdir
 mkdir $RPM_BUILD_ROOT%{contentdir}/noindex
-tar xzf %{SOURCE1} -C $RPM_BUILD_ROOT%{contentdir}/noindex/ --strip-components=1
+install -m 644 -p $RPM_SOURCE_DIR/index.html \
+        $RPM_BUILD_ROOT%{contentdir}/noindex/index.html
 rm -rf %{contentdir}/htdocs
 
 # remove manual sources
@@ -694,7 +700,7 @@ rm -rf $RPM_BUILD_ROOT
 %{contentdir}/error/README
 %{contentdir}/error/*.var
 %{contentdir}/error/include/*.html
-%{contentdir}/noindex/*
+%{contentdir}/noindex/index.html
 
 %attr(0710,root,apache) %dir /run/httpd
 %attr(0700,apache,apache) %dir /run/httpd/htcacheclean
@@ -783,12 +789,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Sun May 26 2019 Alain Reguera Delgado <areguera@centosproject.org> - 2.4.37-11.el8.centos
-- Remove index.html, add centos-noindex-8.0.tar.gz
-- Update welcome.conf to support content negotiation based on locale
-
-* Tue May 07 2019 CentOS Sources <bugs@centos.org> - 2.4.37-11.el8.centos
-- Apply debranding changes
+* Thu Aug 29 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-12
+- Resolves: #1744997 - CVE-2019-9511 httpd:2.4/mod_http2: HTTP/2: large amount
+  of data request leads to denial of service
+- Resolves: #1745084 - CVE-2019-9516 httpd:2.4/mod_http2: HTTP/2: 0-length
+  headers leads to denial of service
+- Resolves: #1745152 - CVE-2019-9517 httpd:2.4/mod_http2: HTTP/2: request
+  for large response leads to denial of service
 
 * Wed Apr 03 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-11
 - Resolves: #1695431 - CVE-2019-0211 httpd: privilege escalation
