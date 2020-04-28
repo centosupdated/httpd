@@ -803,6 +803,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Apr 28 2020 CentOS Sources <bugs@centos.org> - 2.4.37-21.el8.centos
+- Apply debranding changes
+
 * Mon Dec 02 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-21
 - Resolves: #1775158 - POST request with TLS 1.3 PHA client auth fails:
   Re-negotiation handshake failed: Client certificate missing
