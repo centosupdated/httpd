@@ -13,10 +13,10 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 16%{?dist}
+Release: 21%{?dist}
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
-Source1: centos-noindex-8.0.tar.gz
+Source1: index.html
 Source2: httpd.logrotate
 Source3: instance.conf
 Source4: httpd-ssl-pass-dialog
@@ -43,7 +43,6 @@ Source25: 01-session.conf
 Source26: 10-listen443.conf
 Source27: httpd.socket
 Source28: 00-optional.conf
-Source29: 01-md.conf
 # Documentation
 Source30: README.confd
 Source31: README.confmod
@@ -87,6 +86,12 @@ Patch30: httpd-2.4.35-freebind.patch
 Patch31: httpd-2.4.35-r1830819+.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1638738
 Patch32: httpd-2.4.37-sslprotdefault.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1747898
+Patch33: httpd-2.4.37-mod-md-mod-ssl-hooks.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1725031
+Patch34: httpd-2.4.37-r1861793+.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1704317ě
+Patch35: httpd-2.4.37-sslkeylogfile-support.patch
 
 # Bug fixes
 # https://bugzilla.redhat.com/show_bug.cgi?id=1397243
@@ -111,6 +116,12 @@ Patch70: httpd-2.4.37-r1840554.patch
 Patch71: httpd-2.4.37-mod-md-perms.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1724549
 Patch72: httpd-2.4.37-mod-mime-magic-strdup.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1724034
+Patch73: httpd-2.4.35-ocsp-wrong-ctx.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1633224
+Patch74: httpd-2.4.37-r1828172+.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1775158
+Patch75: httpd-2.4.37-r1870095+.patch
 
 # Security fixes
 Patch200: httpd-2.4.37-r1851471.patch
@@ -215,19 +226,6 @@ The mod_ssl module provides strong cryptography for the Apache Web
 server via the Secure Sockets Layer (SSL) and Transport Layer
 Security (TLS) protocols.
 
-%package -n mod_md
-Group: System Environment/Daemons
-Summary: Certificate provisioning using ACME for the Apache HTTP Server
-Requires: httpd = 0:%{version}-%{release}, httpd-mmn = %{mmnisa}
-BuildRequires: jansson-devel, libcurl-devel
-
-%description -n mod_md
-This module manages common properties of domains for one or more
-virtual hosts. Specifically it can use the ACME protocol (RFC Draft)
-to automate certificate provisioning. These will be configured for
-managed domains and their virtual hosts automatically. This includes
-renewal of certificates before they expire.
-
 %package -n mod_proxy_html
 Group: System Environment/Daemons
 Summary: HTML and XML content filters for the Apache HTTP Server
@@ -279,6 +277,9 @@ interface for storing and accessing per-user session data.
 %patch30 -p1 -b .freebind
 %patch31 -p1 -b .r1830819+
 %patch32 -p1 -b .sslprotdefault
+%patch33 -p1 -b .mod-md-mod-ssl-hooks
+%patch34 -p1 -b .r1861793+
+%patch35 -p1 -b .sslkeylogfile-support
 
 %patch61 -p1 -b .r1738878
 %patch62 -p1 -b .r1633085
@@ -290,6 +291,9 @@ interface for storing and accessing per-user session data.
 %patch70 -p1 -b .r1840554
 %patch71 -p1 -b .modmdperms
 %patch72 -p1 -b .mimemagic
+%patch73 -p1 -b .ocspwrongctx
+%patch74 -p1 -b .r1828172+
+%patch75 -p1 -b .r1870095+
 
 %patch200 -p1 -b .r1851471
 %patch201 -p1 -b .CVE-2019-0211
@@ -391,9 +395,11 @@ export LYNX_PATH=/usr/bin/links
         --enable-disk-cache \
         --enable-ldap --enable-authnz-ldap \
         --enable-cgid --enable-cgi \
+        --enable-cgid-fdpassing \
         --enable-authn-anon --enable-authn-alias \
         --disable-imagemap --disable-file-cache \
         --disable-http2 \
+        --disable-md \
         $*
 make %{?_smp_mflags}
 
@@ -419,8 +425,7 @@ install -m 644 $RPM_SOURCE_DIR/README.confmod \
     $RPM_BUILD_ROOT%{_sysconfdir}/httpd/conf.modules.d/README
 for f in 00-base.conf 00-mpm.conf 00-lua.conf 01-cgi.conf 00-dav.conf \
          00-proxy.conf 00-ssl.conf 01-ldap.conf 00-proxyhtml.conf \
-         01-ldap.conf 00-systemd.conf 01-session.conf 00-optional.conf \
-         01-md.conf; do
+         01-ldap.conf 00-systemd.conf 01-session.conf 00-optional.conf; do
   install -m 644 -p $RPM_SOURCE_DIR/$f \
         $RPM_BUILD_ROOT%{_sysconfdir}/httpd/conf.modules.d/$f
 done
@@ -499,7 +504,8 @@ EOF
 
 # Handle contentdir
 mkdir $RPM_BUILD_ROOT%{contentdir}/noindex
-tar xzf %{SOURCE1} -C $RPM_BUILD_ROOT%{contentdir}/noindex/ --strip-components=1
+install -m 644 -p $RPM_SOURCE_DIR/index.html \
+        $RPM_BUILD_ROOT%{contentdir}/noindex/index.html
 rm -rf %{contentdir}/htdocs
 
 # remove manual sources
@@ -683,7 +689,6 @@ rm -rf $RPM_BUILD_ROOT
 %exclude %{_sysconfdir}/httpd/conf.modules.d/00-proxyhtml.conf
 %exclude %{_sysconfdir}/httpd/conf.modules.d/01-ldap.conf
 %exclude %{_sysconfdir}/httpd/conf.modules.d/01-session.conf
-%exclude %{_sysconfdir}/httpd/conf.modules.d/01-md.conf
 
 %config(noreplace) %{_sysconfdir}/sysconfig/htcacheclean
 %{_prefix}/lib/tmpfiles.d/httpd.conf
@@ -702,7 +707,6 @@ rm -rf $RPM_BUILD_ROOT
 %{_libdir}/httpd/modules/mod*.so
 %exclude %{_libdir}/httpd/modules/mod_auth_form.so
 %exclude %{_libdir}/httpd/modules/mod_ssl.so
-%exclude %{_libdir}/httpd/modules/mod_md.so
 %exclude %{_libdir}/httpd/modules/mod_*ldap.so
 %exclude %{_libdir}/httpd/modules/mod_proxy_html.so
 %exclude %{_libdir}/httpd/modules/mod_xml2enc.so
@@ -715,7 +719,7 @@ rm -rf $RPM_BUILD_ROOT
 %{contentdir}/error/README
 %{contentdir}/error/*.var
 %{contentdir}/error/include/*.html
-%{contentdir}/noindex/*
+%{contentdir}/noindex/index.html
 
 %attr(0710,root,apache) %dir /run/httpd
 %attr(0700,apache,apache) %dir /run/httpd/htcacheclean
@@ -788,11 +792,6 @@ rm -rf $RPM_BUILD_ROOT
 %{_libdir}/httpd/modules/mod_auth_form.so
 %config(noreplace) %{_sysconfdir}/httpd/conf.modules.d/01-session.conf
 
-%files -n mod_md
-%defattr(-,root,root)
-%{_libdir}/httpd/modules/mod_md.so
-%config(noreplace) %{_sysconfdir}/httpd/conf.modules.d/01-md.conf
-
 %files devel
 %defattr(-,root,root)
 %{_includedir}/httpd
@@ -804,8 +803,24 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue Nov 05 2019 CentOS Sources <bugs@centos.org> - 2.4.37-16.el8.centos
-- Apply debranding changes
+* Mon Dec 02 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-21
+- Resolves: #1775158 - POST request with TLS 1.3 PHA client auth fails:
+  Re-negotiation handshake failed: Client certificate missing
+
+* Sun Dec 01 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-20
+- Resolves: #1704317 - Add support for SSLKEYLOGFILE
+
+* Thu Nov 28 2019 Joe Orton <jorton@redhat.com> - 2.4.37-19
+- mod_cgid: enable fd passing (#1633224)
+
+* Mon Nov 18 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-18
+- Resolves: #1744121 - Unexpected OCSP in proxy SSL connection
+- Resolves: #1725031 - htpasswd: support SHA-x passwords for FIPS compatibility
+- Resolves: #1633224 - mod_cgid logging issues
+
+* Wed Oct 02 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-17
+- remove bundled mod_md module
+- Related: #1747898 - add mod_md package
 
 * Thu Aug 29 2019 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-16
 - Resolves: #1744999 - CVE-2019-9511 httpd:2.4/mod_http2: HTTP/2: large amount
