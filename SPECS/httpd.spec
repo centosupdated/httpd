@@ -829,6 +829,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Nov 03 2020 CentOS Sources <bugs@centos.org> - 2.4.37-30.el8.centos
+- Apply debranding changes
+
 * Mon Jun 15 2020 Joe Orton <jorton@redhat.com> - 2.4.37-30
 - Resolves: #1209162 - support logging to journald from CustomLog
 
