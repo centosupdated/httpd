@@ -4,7 +4,7 @@
 %define mmn 20120211
 %define oldmmnisa %{mmn}-%{__isa_name}-%{__isa_bits}
 %define mmnisa %{mmn}%{__isa_name}%{__isa_bits}
-%define vstring CentOS
+%define vstring %(source /etc/os-release; echo ${REDHAT_SUPPORT_PRODUCT})
 
 # Drop automatic provides for module DSOs
 %{?filter_setup:
@@ -15,10 +15,10 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.6
-Release: 95%{?dist}
+Release: 97%{?dist}
 URL: http://httpd.apache.org/
 Source0: http://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
-Source1: centos-noindex.tar.gz
+Source1: index.html
 Source2: httpd.logrotate
 Source3: httpd.sysconf
 Source4: httpd-ssl-pass-dialog
@@ -201,6 +201,12 @@ Patch141: httpd-2.4.6-r1583175.patch
 Patch142: httpd-2.4.6-r1862604.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1724879
 Patch143: httpd-2.4.6-ssl-close-notify-client.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1852350
+Patch144: httpd-2.4.6-r1879224.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1785100
+Patch145: httpd-2.4.6-r1881459.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1862499
+Patch146: httpd-2.4.6-r1872790.patch
 
 # Security fixes
 Patch200: httpd-2.4.6-CVE-2013-6438.patch
@@ -462,6 +468,9 @@ rm modules/ssl/ssl_engine_dh.c
 %patch141 -p1 -b .r1583175
 %patch142 -p1 -b .r1862604
 %patch143 -p1 -b .ssl-close-notify-client
+%patch144 -p1 -b .r1879224
+%patch145 -p1 -b .r1881459
+%patch146 -p1 -b .r1872790
 
 %patch200 -p1 -b .cve6438
 %patch201 -p1 -b .cve0098
@@ -648,10 +657,8 @@ EOF
 
 # Handle contentdir
 mkdir $RPM_BUILD_ROOT%{contentdir}/noindex
-tar xzf $RPM_SOURCE_DIR/centos-noindex.tar.gz \
-        -C $RPM_BUILD_ROOT%{contentdir}/noindex/ \
-        --strip-components=1
-
+install -m 644 -p $RPM_SOURCE_DIR/index.html \
+        $RPM_BUILD_ROOT%{contentdir}/noindex/index.html
 rm -rf %{contentdir}/htdocs
 
 # remove manual sources
@@ -674,7 +681,7 @@ rm -v $RPM_BUILD_ROOT%{docroot}/html/*.html \
       $RPM_BUILD_ROOT%{docroot}/cgi-bin/*
 
 # Symlink for the powered-by-$DISTRO image:
-ln -s ../noindex/images/poweredby.png \
+ln -s ../../pixmaps/poweredby.png \
         $RPM_BUILD_ROOT%{contentdir}/icons/poweredby.png
 
 # symlinks for /etc/httpd
@@ -860,7 +867,7 @@ rm -rf $RPM_BUILD_ROOT
 %{contentdir}/error/README
 %{contentdir}/error/*.var
 %{contentdir}/error/include/*.html
-%{contentdir}/noindex/*
+%{contentdir}/noindex/index.html
 
 %dir %{docroot}
 %dir %{docroot}/cgi-bin
@@ -926,11 +933,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_sysconfdir}/rpm/macros.httpd
 
 %changelog
-* Tue Sep 29 2020 CentOS Sources <bugs@centos.org> - 2.4.6-95.el7.centos
-- Remove index.html, add centos-noindex.tar.gz
-- change vstring
-- change symlink for poweredby.png
-- update welcome.conf with proper aliases
+* Wed Oct 07 2020 Lubos Uhliarik <luhliari@redhat.com> - 2.4.6-97
+- Resolves: #1852350 - httpd/mod_proxy_http/mod_ssl aborted when sending
+  a client cert to backend server
+- Resolves: #1785100 - mod_cgid takes CGIDScriptTimeout x 2 seconds for timeout
+- Resolves: #1862499 - Intermittent Segfault in Apache httpd due to pool
+  concurrency issues
 
 * Fri Apr 17 2020 Lubos Uhliarik <luhliari@redhat.com> - 2.4.6-95
 - Resolves: #1823262 - CVE-2020-1934 httpd: mod_proxy_ftp use of uninitialized
