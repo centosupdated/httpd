@@ -867,6 +867,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Mar 30 2021 CentOS Sources <bugs@centos.org> - 2.4.37-39.el8.centos
+- Apply debranding changes
+
 * Tue Jan 26 2021 Artem Egorenkov <aegorenk@redhat.com> - 2.4.37-39
 - prevent htcacheclean from while break when first file processed
 
