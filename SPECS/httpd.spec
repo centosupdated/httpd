@@ -890,6 +890,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Wed Oct 06 2021 CentOS Sources <bugs@centos.org> - 2.4.37-41.el8.centos
+- Apply debranding changes
+
 * Fri Jul 09 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-41
 - Resolves: #1680111 - httpd sends reply to HTTPS GET using two TLS records
 - Resolves: #1905613 - mod_ssl does not like valid certificate chain
