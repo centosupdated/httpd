@@ -896,6 +896,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Nov 09 2021 CentOS Sources <bugs@centos.org> - 2.4.37-43.el8.centos
+- Apply debranding changes
+
 * Tue Oct 26 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43
 - Related: #2007235 - CVE-2021-40438 httpd:2.4/httpd: mod_proxy: SSRF via
   a crafted request uri-path
