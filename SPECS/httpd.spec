@@ -873,6 +873,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Wed Nov 10 2021 CentOS Sources <bugs@centos.org> - 2.4.37-39.el8.centos.2
+- Apply debranding changes
+
 * Fri Oct 29 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-39.2
 - Resolves: #2017856 - proxy rewrite to unix socket fails with CVE-2021-40438
   fix
