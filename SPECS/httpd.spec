@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 43%{?dist}
+Release: 39%{?dist}.2
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -54,7 +54,6 @@ Source42: httpd-init.service
 Source43: httpd-ssl-gencerts
 Source44: httpd@.service
 Source45: config.layout
-Source46: apache-poweredby.png
 
 # build/scripts patches
 # http://bugzilla.redhat.com/show_bug.cgi?id=1231924
@@ -102,8 +101,6 @@ Patch38: httpd-2.4.37-pr37355.patch
 Patch39: httpd-2.4.37-proxy-ws-idle-timeout.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1883648
 Patch40: httpd-2.4.37-ssl-proxy-chains.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1935742
-Patch41: httpd-2.4.37-usertrack-samesite.patch
 
 # Bug fixes
 # https://bugzilla.redhat.com/show_bug.cgi?id=1397243
@@ -153,12 +150,6 @@ Patch83: httpd-2.4.37-r1878890.patch
 Patch84: httpd-2.4.37-r1878280.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1891594
 Patch85: httpd-2.4.37-htcacheclean-dont-break.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1937334
-Patch86: httpd-2.4.37-r1873907.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1680111
-Patch87: httpd-2.4.37-reply-two-tls-rec.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1905613
-Patch88: httpd-2.4.37-r1845768+.patch
 
 # Security fixes
 Patch200: httpd-2.4.37-r1851471.patch
@@ -188,14 +179,10 @@ Patch209: httpd-2.4.37-CVE-2020-1934.patch
 Patch210: httpd-2.4.37-CVE-2018-17199.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1866563
 Patch211: httpd-2.4.37-CVE-2020-11984.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1972500
-Patch212: httpd-2.4.37-CVE-2021-30641.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1968307
-Patch213: httpd-2.4.37-CVE-2021-26690.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2005117
-Patch214: httpd-2.4.37-CVE-2021-40438.patch
+Patch212: httpd-2.4.37-CVE-2021-40438.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1966732
-Patch215: httpd-2.4.37-CVE-2021-26691.patch
+Patch213: httpd-2.4.37-CVE-2021-26691.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -205,8 +192,7 @@ BuildRequires: zlib-devel, libselinux-devel, lua-devel,  brotli-devel
 BuildRequires: apr-devel >= 1.5.0, apr-util-devel >= 1.5.0, pcre-devel >= 5.0
 BuildRequires: systemd-devel
 # web server testpage added to redhat-logos in 82.0 (rhbz1896319)
-# new logo requires new footer copyring which was added in rhbz1934800
-Requires: /etc/mime.types, system-logos(httpd-logo-ng)
+Requires: /etc/mime.types, system-logos-httpd >= 82.0
 Obsoletes: httpd-suexec
 Provides: webserver
 Provides: mod_dav = %{version}-%{release}, httpd-suexec = %{version}-%{release}
@@ -346,7 +332,6 @@ interface for storing and accessing per-user session data.
 %patch38 -p1 -b .pr37355
 %patch39 -p1 -b .proxy-ws-idle-timeout
 %patch40 -p1 -b .ssl-proxy-chains
-%patch41 -p1 -b .usertrack-samesite
 
 %patch61 -p1 -b .r1738878
 %patch62 -p1 -b .r1633085
@@ -371,9 +356,6 @@ interface for storing and accessing per-user session data.
 %patch83 -p1 -b .r1878890
 %patch84 -p1 -b .r1878280
 %patch85 -p1 -b .htcacheclean-dont-break
-%patch86 -p1 -b .r1873907
-%patch87 -p1 -b .reply-two-tls-rec
-%patch88 -p1 -b .r1845768+
 
 %patch200 -p1 -b .r1851471
 %patch201 -p1 -b .CVE-2019-0211
@@ -387,10 +369,8 @@ interface for storing and accessing per-user session data.
 %patch209 -p1 -b .CVE-2020-1934
 %patch210 -p1 -b .CVE-2018-17199
 %patch211 -p1 -b .CVE-2020-11984
-%patch212 -p1 -b .CVE-2021-30641
-%patch213 -p1 -b .CVE-2021-26690
-%patch214 -p1 -b .CVE-2021-40438
-%patch215 -p1 -b .CVE-2021-26691
+%patch212 -p1 -b .CVE-2021-40438
+%patch213 -p1 -b .CVE-2021-26691
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -416,9 +396,6 @@ if test "x${vmmn}" != "x%{mmn}"; then
    : Update the mmn macro and rebuild.
    exit 1
 fi
-
-# A new logo which comes together with a new test page
-cp %{SOURCE46} ./docs/icons/apache_pb3.png
 
 # Provide default layout
 cp $RPM_SOURCE_DIR/config.layout .
@@ -896,32 +873,15 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue Nov 09 2021 CentOS Sources <bugs@centos.org> - 2.4.37-43.el8.centos
-- Apply debranding changes
+* Fri Oct 29 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-39.2
+- Resolves: #2017856 - proxy rewrite to unix socket fails with CVE-2021-40438
+  fix
 
-* Tue Oct 26 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43
-- Related: #2007235 - CVE-2021-40438 httpd:2.4/httpd: mod_proxy: SSRF via
+* Thu Sep 30 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-39.1
+- Resolves: #2007234 - CVE-2021-40438 httpd:2.4/httpd: mod_proxy: SSRF via
   a crafted request uri-path
-
-* Thu Sep 30 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-42
-- Resolves: #2007235 - CVE-2021-40438 httpd:2.4/httpd: mod_proxy: SSRF via
-  a crafted request uri-path
-- Resolves: #2014063 - CVE-2021-26691 httpd:2.4/httpd: Heap overflow in
+- Resolves: #2007646 - CVE-2021-26691 httpd:2.4/httpd: Heap overflow in
   mod_session
-
-* Fri Jul 09 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-41
-- Resolves: #1680111 - httpd sends reply to HTTPS GET using two TLS records
-- Resolves: #1905613 - mod_ssl does not like valid certificate chain
-- Resolves: #1935742 - [RFE] backport samesite/httponly/secure flags for
-  usertrack
-- Resolves: #1972500 - CVE-2021-30641 httpd:2.4/httpd: MergeSlashes regression
-- Resolves: #1968307 - CVE-2021-26690 httpd:2.4/httpd: mod_session NULL pointer
-  dereference in parser
-- Resolves: #1934741 - Apache trademark update - new logo
-
-* Fri May 14 2021 Lubos Uhliarik <luhliari@redhat.com> - 2.4.37-40
-- Resolves: #1952557 - mod_proxy_wstunnel.html is a malformed XML
-- Resolves: #1937334 - SSLProtocol with based virtual hosts
 
 * Tue Jan 26 2021 Artem Egorenkov <aegorenk@redhat.com> - 2.4.37-39
 - prevent htcacheclean from while break when first file processed
