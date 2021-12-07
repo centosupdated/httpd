@@ -1,8 +1,8 @@
 diff --git a/modules/ssl/ssl_engine_init.c b/modules/ssl/ssl_engine_init.c
-index 699bdcd..15f68f9 100644
---- httpd-2.4.48/modules/ssl/ssl_engine_init.c.r1877397
-+++ httpd-2.4.48/modules/ssl/ssl_engine_init.c
-@@ -871,6 +871,13 @@
+index 211ebff..c8cb1af 100644
+--- a/modules/ssl/ssl_engine_init.c
++++ b/modules/ssl/ssl_engine_init.c
+@@ -871,6 +871,13 @@ static apr_status_t ssl_init_ctx_protocol(server_rec *s,
          SSL_CTX_set_keylog_callback(ctx, modssl_callback_keylog);
      }
  #endif
@@ -16,7 +16,7 @@ index 699bdcd..15f68f9 100644
      
      return APR_SUCCESS;
  }
-@@ -892,6 +899,14 @@
+@@ -892,6 +899,14 @@ static void ssl_init_ctx_session_cache(server_rec *s,
      }
  }
  
@@ -31,8 +31,8 @@ index 699bdcd..15f68f9 100644
  static void ssl_init_ctx_callbacks(server_rec *s,
                                     apr_pool_t *p,
                                     apr_pool_t *ptemp,
-@@ -905,7 +920,13 @@
-     SSL_CTX_set_dh_auto(ctx, 1);
+@@ -905,7 +920,13 @@ static void ssl_init_ctx_callbacks(server_rec *s,
+     SSL_CTX_set_tmp_dh_callback(ctx,  ssl_callback_TmpDH);
  #endif
  
 -    SSL_CTX_set_info_callback(ctx, ssl_callback_Info);
@@ -46,9 +46,11 @@ index 699bdcd..15f68f9 100644
  
  #ifdef HAVE_TLS_ALPN
      SSL_CTX_set_alpn_select_cb(ctx, ssl_callback_alpn_select, NULL);
---- httpd-2.4.48/modules/ssl/ssl_engine_io.c.r1877397
-+++ httpd-2.4.48/modules/ssl/ssl_engine_io.c
-@@ -209,11 +209,13 @@
+diff --git a/modules/ssl/ssl_engine_io.c b/modules/ssl/ssl_engine_io.c
+index 79b9a70..3a0c22a 100644
+--- a/modules/ssl/ssl_engine_io.c
++++ b/modules/ssl/ssl_engine_io.c
+@@ -209,11 +209,13 @@ static int bio_filter_out_write(BIO *bio, const char *in, int inl)
  
      BIO_clear_retry_flags(bio);
  
@@ -62,7 +64,7 @@ index 699bdcd..15f68f9 100644
  
      ap_log_cerror(APLOG_MARK, APLOG_TRACE6, 0, outctx->c,
                    "bio_filter_out_write: %i bytes", inl);
-@@ -474,11 +476,13 @@
+@@ -474,11 +476,13 @@ static int bio_filter_in_read(BIO *bio, char *in, int inlen)
  
      BIO_clear_retry_flags(bio);
  
@@ -76,9 +78,11 @@ index 699bdcd..15f68f9 100644
  
      if (!inctx->bb) {
          inctx->rc = APR_EOF;
---- httpd-2.4.48/modules/ssl/ssl_engine_kernel.c.r1877397
-+++ httpd-2.4.48/modules/ssl/ssl_engine_kernel.c
-@@ -992,7 +992,7 @@
+diff --git a/modules/ssl/ssl_engine_kernel.c b/modules/ssl/ssl_engine_kernel.c
+index 591f6ae..8416864 100644
+--- a/modules/ssl/ssl_engine_kernel.c
++++ b/modules/ssl/ssl_engine_kernel.c
+@@ -992,7 +992,7 @@ static int ssl_hook_Access_classic(request_rec *r, SSLSrvConfigRec *sc, SSLDirCo
  
              /* Toggle the renegotiation state to allow the new
               * handshake to proceed. */
@@ -87,7 +91,7 @@ index 699bdcd..15f68f9 100644
  
              SSL_renegotiate(ssl);
              SSL_do_handshake(ssl);
-@@ -1019,7 +1019,7 @@
+@@ -1019,7 +1019,7 @@ static int ssl_hook_Access_classic(request_rec *r, SSLSrvConfigRec *sc, SSLDirCo
               */
              SSL_peek(ssl, peekbuf, 0);
  
@@ -96,7 +100,7 @@ index 699bdcd..15f68f9 100644
  
              if (!SSL_is_init_finished(ssl)) {
                  ap_log_rerror(APLOG_MARK, APLOG_ERR, 0, r, APLOGNO(02261)
-@@ -1078,7 +1078,7 @@
+@@ -1078,7 +1078,7 @@ static int ssl_hook_Access_modern(request_rec *r, SSLSrvConfigRec *sc, SSLDirCon
          (sc->server->auth.verify_mode != SSL_CVERIFY_UNSET)) {
          int vmode_inplace, vmode_needed;
          int change_vmode = FALSE;
@@ -105,7 +109,7 @@ index 699bdcd..15f68f9 100644
  
          vmode_inplace = SSL_get_verify_mode(ssl);
          vmode_needed = SSL_VERIFY_NONE;
-@@ -1180,8 +1180,6 @@
+@@ -1180,8 +1180,6 @@ static int ssl_hook_Access_modern(request_rec *r, SSLSrvConfigRec *sc, SSLDirCon
                  return HTTP_FORBIDDEN;
              }
              
@@ -114,7 +118,7 @@ index 699bdcd..15f68f9 100644
              modssl_set_app_data2(ssl, r);
  
              SSL_do_handshake(ssl);
-@@ -1191,7 +1189,6 @@
+@@ -1191,7 +1189,6 @@ static int ssl_hook_Access_modern(request_rec *r, SSLSrvConfigRec *sc, SSLDirCon
               */
              SSL_peek(ssl, peekbuf, 0);
  
@@ -122,7 +126,7 @@ index 699bdcd..15f68f9 100644
              modssl_set_app_data2(ssl, NULL);
  
              /*
-@@ -2263,8 +2260,8 @@
+@@ -2263,8 +2260,8 @@ static void log_tracing_state(const SSL *ssl, conn_rec *c,
  /*
   * This callback function is executed while OpenSSL processes the SSL
   * handshake and does SSL record layer stuff.  It's used to trap
@@ -133,7 +137,7 @@ index 699bdcd..15f68f9 100644
   */
  void ssl_callback_Info(const SSL *ssl, int where, int rc)
  {
-@@ -2276,14 +2273,12 @@
+@@ -2276,14 +2273,12 @@ void ssl_callback_Info(const SSL *ssl, int where, int rc)
          return;
      }
  
@@ -154,7 +158,7 @@ index 699bdcd..15f68f9 100644
      {
          SSLConnRec *sslconn;
  
-@@ -2308,6 +2303,7 @@
+@@ -2308,6 +2303,7 @@ void ssl_callback_Info(const SSL *ssl, int where, int rc)
              sslconn->reneg_state = RENEG_REJECT;
          }
      }
@@ -162,9 +166,11 @@ index 699bdcd..15f68f9 100644
  
      s = mySrvFromConn(c);
      if (s && APLOGdebug(s)) {
---- httpd-2.4.48/modules/ssl/ssl_private.h.r1877397
-+++ httpd-2.4.48/modules/ssl/ssl_private.h
-@@ -512,6 +512,16 @@
+diff --git a/modules/ssl/ssl_private.h b/modules/ssl/ssl_private.h
+index a329d99..7666c31 100644
+--- a/modules/ssl/ssl_private.h
++++ b/modules/ssl/ssl_private.h
+@@ -512,6 +512,16 @@ typedef struct {
      apr_time_t     source_mtime;
  } ssl_asn1_t;
  
@@ -181,7 +187,7 @@ index 699bdcd..15f68f9 100644
  /**
   * Define the mod_ssl per-module configuration structure
   * (i.e. the global configuration for each httpd process)
-@@ -544,18 +554,13 @@
+@@ -543,18 +553,13 @@ typedef struct {
          NON_SSL_SET_ERROR_MSG  /* Need to set the error message */
      } non_ssl_request;
  
@@ -207,7 +213,7 @@ index 699bdcd..15f68f9 100644
  
      server_rec *server;
      SSLDirConfigRec *dc;
-@@ -1160,6 +1165,9 @@
+@@ -1158,6 +1163,9 @@ int ssl_is_challenge(conn_rec *c, const char *servername,
   * the configured ENGINE. */
  int modssl_is_engine_id(const char *name);
  
@@ -217,9 +223,11 @@ index 699bdcd..15f68f9 100644
  #endif /* SSL_PRIVATE_H */
  /** @} */
  
---- httpd-2.4.48/modules/ssl/ssl_util_ssl.c.r1877397
-+++ httpd-2.4.48/modules/ssl/ssl_util_ssl.c
-@@ -589,3 +589,19 @@
+diff --git a/modules/ssl/ssl_util_ssl.c b/modules/ssl/ssl_util_ssl.c
+index 38079a9..dafb833 100644
+--- a/modules/ssl/ssl_util_ssl.c
++++ b/modules/ssl/ssl_util_ssl.c
+@@ -589,3 +589,19 @@ cleanup:
      }
      return rv;
  }

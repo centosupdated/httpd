@@ -12,8 +12,8 @@
 
 Summary: Apache HTTP Server
 Name: httpd
-Version: 2.4.48
-Release: 17%{?dist}
+Version: 2.4.51
+Release: 2%{?dist}
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -76,7 +76,6 @@ Patch25: httpd-2.4.43-selinux.patch
 Patch26: httpd-2.4.43-gettid.patch
 Patch27: httpd-2.4.43-icons.patch
 Patch30: httpd-2.4.43-cachehardmax.patch
-Patch32: httpd-2.4.48-r1869842.patch
 Patch34: httpd-2.4.43-socket-activation.patch
 Patch38: httpd-2.4.43-sslciphdefault.patch
 Patch39: httpd-2.4.43-sslprotdefault.patch
@@ -91,6 +90,8 @@ Patch47: httpd-2.4.43-pr37355.patch
 Patch48: httpd-2.4.46-freebind.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1950021
 Patch49: httpd-2.4.48-ssl-proxy-chains.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2004143
+Patch50: httpd-2.4.48-r1825120.patch
 
 
 # Bug fixes
@@ -99,11 +100,11 @@ Patch60: httpd-2.4.43-enable-sslv3.patch
 Patch61: httpd-2.4.46-htcacheclean-dont-break.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1986822
 # https://bugzilla.redhat.com/show_bug.cgi?id=1976080
-Patch62: httpd-2.4.48-openssl3.patch
+Patch62: httpd-2.4.51-openssl3.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1932442
 Patch64: httpd-2.4.48-full-release.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1950011
-Patch65: httpd-2.4.48-r1877397.patch
+Patch65: httpd-2.4.51-r1877397.patch
 
 
 # Security fixes
@@ -242,7 +243,6 @@ written in the Lua programming language.
 %patch26 -p1 -b .gettid
 %patch27 -p1 -b .icons
 %patch30 -p1 -b .cachehardmax
-%patch32 -p1 -b .r1869842
 %patch34 -p1 -b .socketactivation
 %patch38 -p1 -b .sslciphdefault
 %patch39 -p1 -b .sslprotdefault
@@ -254,6 +254,7 @@ written in the Lua programming language.
 %patch47 -p1 -b .pr37355
 %patch48 -p1 -b .freebind
 %patch49 -p1 -b .ssl-proxy-chains
+%patch50 -p1 -b .r1825120
 
 %patch60 -p1 -b .enable-sslv3
 %patch61 -p1 -b .htcacheclean-dont-break
@@ -806,6 +807,19 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Mon Nov 08 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.51-2
+- Resolves: #2005416 - httpd default configuration changes
+
+* Tue Oct 19 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.51-1
+- new version 2.4.51 (#2011090)
+
+* Fri Sep 17 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.49-1
+- new version 2.4.49 (#2005339)
+
+* Wed Sep 15 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.48-18
+- Resolves: #2004143 - RFE: mod_ssl: allow sending multiple CA names which
+  differ only in case
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 2.4.48-17
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
