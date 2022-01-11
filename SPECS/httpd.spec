@@ -3,7 +3,7 @@
 %define suexec_caller apache
 %define mmn 20120211
 %define mmnisa %{mmn}%{__isa_name}%{__isa_bits}
-%define vstring %(source /etc/os-release; echo ${REDHAT_SUPPORT_PRODUCT})
+%define vstring %(source /etc/os-release; echo ${NAME})
 %if 0%{?fedora} > 26 || 0%{?rhel} > 7
 %global mpm event
 %else
@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.51
-Release: 2%{?dist}
+Release: 4%{?dist}
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -105,7 +105,8 @@ Patch62: httpd-2.4.51-openssl3.patch
 Patch64: httpd-2.4.48-full-release.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1950011
 Patch65: httpd-2.4.51-r1877397.patch
-
+# https://bugzilla.redhat.com/show_bug.cgi?id=1938740
+Patch66: httpd-2.4.51-r1892413+.patch
 
 # Security fixes
 
@@ -261,6 +262,7 @@ written in the Lua programming language.
 %patch62 -p1 -b .r1876934
 %patch64 -p1 -b .full-release
 %patch65 -p1 -b .r1877397
+%patch66 -p1 -b .r1892413+
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -807,6 +809,13 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Mon Dec 06 2021 Neal Gompa <ngompa@centosproject.org> - 2.4.51-4
+- Use NAME from os-release(5) for vendor string
+  Resolves: #2029071 - httpd on CentOS identifies as RHEL
+
+* Fri Dec  3 2021 Joe Orton <jorton@redhat.com> - 2.4.51-3
+- add fixes for static analyzer issues (#1938740)
+
 * Mon Nov 08 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.51-2
 - Resolves: #2005416 - httpd default configuration changes
 
