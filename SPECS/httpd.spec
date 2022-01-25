@@ -899,6 +899,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Jan 25 2022 CentOS Sources <bugs@centos.org> - 2.4.37-43.el8.centos.1
+- Apply debranding changes
+
 * Mon Jan 10 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.1
 - Resolves: #2035062 - CVE-2021-44790 httpd:2.4/httpd: mod_lua: possible buffer
   overflow when parsing multipart content
