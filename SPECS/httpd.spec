@@ -905,6 +905,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Mar 15 2022 CentOS Sources <bugs@centos.org> - 2.4.37-43.el8.centos.2
+- Apply debranding changes
+
 * Fri Feb 25 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.2
 - Resolves: #2059256 - CVE-2021-34798 httpd:2.4/httpd: NULL pointer dereference
   via malformed requests
