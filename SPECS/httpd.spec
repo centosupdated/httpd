@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 43%{?dist}.1
+Release: 43%{?dist}.2
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -198,6 +198,10 @@ Patch214: httpd-2.4.37-CVE-2021-40438.patch
 Patch215: httpd-2.4.37-CVE-2021-26691.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2034674
 Patch216: httpd-2.4.37-CVE-2021-44790.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2005128
+Patch217: httpd-2.4.37-CVE-2021-34798.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2005119
+Patch218: httpd-2.4.37-CVE-2021-39275.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -394,6 +398,8 @@ interface for storing and accessing per-user session data.
 %patch214 -p1 -b .CVE-2021-40438
 %patch215 -p1 -b .CVE-2021-26691
 %patch216 -p1 -b .CVE-2021-44790
+%patch217 -p1 -b .CVE-2021-34798
+%patch218 -p1 -b .CVE-2021-39275
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -899,8 +905,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue Jan 25 2022 CentOS Sources <bugs@centos.org> - 2.4.37-43.el8.centos.1
-- Apply debranding changes
+* Fri Feb 25 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.2
+- Resolves: #2059256 - CVE-2021-34798 httpd:2.4/httpd: NULL pointer dereference
+  via malformed requests
+- Resolves: #2059257 - CVE-2021-39275 httpd:2.4/httpd: out-of-bounds write in
+  ap_escape_quotes() via malicious input
 
 * Mon Jan 10 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.1
 - Resolves: #2035062 - CVE-2021-44790 httpd:2.4/httpd: mod_lua: possible buffer
