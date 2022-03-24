@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 43%{?dist}.2
+Release: 43%{?dist}.3
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -202,6 +202,8 @@ Patch216: httpd-2.4.37-CVE-2021-44790.patch
 Patch217: httpd-2.4.37-CVE-2021-34798.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2005119
 Patch218: httpd-2.4.37-CVE-2021-39275.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2064321#
+Patch219: httpd-2.4.37-CVE-2022-22720.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -400,6 +402,7 @@ interface for storing and accessing per-user session data.
 %patch216 -p1 -b .CVE-2021-44790
 %patch217 -p1 -b .CVE-2021-34798
 %patch218 -p1 -b .CVE-2021-39275
+%patch219 -p1 -b .CVE-2022-22720
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -905,8 +908,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue Mar 15 2022 CentOS Sources <bugs@centos.org> - 2.4.37-43.el8.centos.2
-- Apply debranding changes
+* Mon Mar 21 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.3
+- Resolves: #2065247 - CVE-2022-22720 httpd:2.4/httpd: HTTP request smuggling
+  vulnerability in Apache HTTP Server 2.4.52 and earlier 
 
 * Fri Feb 25 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.2
 - Resolves: #2059256 - CVE-2021-34798 httpd:2.4/httpd: NULL pointer dereference
