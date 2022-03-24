@@ -908,6 +908,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Thu Mar 24 2022 CentOS Sources <bugs@centos.org> - 2.4.37-43.el8.centos.3
+- Apply debranding changes
+
 * Mon Mar 21 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.3
 - Resolves: #2065247 - CVE-2022-22720 httpd:2.4/httpd: HTTP request smuggling
   vulnerability in Apache HTTP Server 2.4.52 and earlier 
