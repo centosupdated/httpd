@@ -923,6 +923,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Mar 29 2022 CentOS Sources <bugs@centos.org> - 2.4.37-47.el8.centos
+- Apply debranding changes
+
 * Thu Jan 20 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-47
 - Resolves: #2035030 - CVE-2021-44224 httpd:2.4/httpd: possible NULL dereference
   or SSRF in forward proxy configurations
