@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 43%{?dist}.3
+Release: 47%{?dist}.1
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -159,6 +159,10 @@ Patch86: httpd-2.4.37-r1873907.patch
 Patch87: httpd-2.4.37-reply-two-tls-rec.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1905613
 Patch88: httpd-2.4.37-r1845768+.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2001046
+Patch89: httpd-2.4.37-r1862410.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1984828
+Patch90: httpd-2.4.37-hcheck-mem-issues.patch
 
 # Security fixes
 Patch200: httpd-2.4.37-r1851471.patch
@@ -196,14 +200,22 @@ Patch213: httpd-2.4.37-CVE-2021-26690.patch
 Patch214: httpd-2.4.37-CVE-2021-40438.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1966732
 Patch215: httpd-2.4.37-CVE-2021-26691.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=2034674
-Patch216: httpd-2.4.37-CVE-2021-44790.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1968278
+Patch216: httpd-2.4.37-CVE-2020-35452.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2005128
 Patch217: httpd-2.4.37-CVE-2021-34798.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2005119
 Patch218: httpd-2.4.37-CVE-2021-39275.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=2064321#
-Patch219: httpd-2.4.37-CVE-2022-22720.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2005124
+Patch219: httpd-2.4.37-CVE-2021-36160.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1966728
+Patch220: httpd-2.4.37-CVE-2021-33193.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2034674
+Patch221: httpd-2.4.37-CVE-2021-44790.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2034672
+Patch222: httpd-2.4.37-CVE-2021-44224.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2064321
+Patch223: httpd-2.4.37-CVE-2022-22720.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -382,6 +394,8 @@ interface for storing and accessing per-user session data.
 %patch86 -p1 -b .r1873907
 %patch87 -p1 -b .reply-two-tls-rec
 %patch88 -p1 -b .r1845768+
+%patch89 -p1 -b .r1862410
+%patch90 -p1 -b .hcheck-mem-issues
 
 %patch200 -p1 -b .r1851471
 %patch201 -p1 -b .CVE-2019-0211
@@ -399,10 +413,14 @@ interface for storing and accessing per-user session data.
 %patch213 -p1 -b .CVE-2021-26690
 %patch214 -p1 -b .CVE-2021-40438
 %patch215 -p1 -b .CVE-2021-26691
-%patch216 -p1 -b .CVE-2021-44790
+%patch216 -p1 -b .CVE-2020-35452
 %patch217 -p1 -b .CVE-2021-34798
 %patch218 -p1 -b .CVE-2021-39275
-%patch219 -p1 -b .CVE-2022-22720
+%patch219 -p1 -b .CVE-2021-36160
+%patch220 -p1 -b .CVE-2021-33193
+%patch221 -p1 -b .CVE-2021-44790
+%patch222 -p1 -b .CVE-2021-44224
+%patch223 -p1 -b .CVE-2022-22720
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -908,31 +926,43 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Thu Mar 24 2022 CentOS Sources <bugs@centos.org> - 2.4.37-43.el8.centos.3
-- Apply debranding changes
+* Mon Mar 21 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-47.1
+- Resolves: #2065248 - CVE-2022-22720 httpd:2.4/httpd: HTTP request smuggling
+  vulnerability in Apache HTTP Server 2.4.52 and earlier
 
-* Mon Mar 21 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.3
-- Resolves: #2065247 - CVE-2022-22720 httpd:2.4/httpd: HTTP request smuggling
-  vulnerability in Apache HTTP Server 2.4.52 and earlier 
+* Thu Jan 20 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-47
+- Resolves: #2035030 - CVE-2021-44224 httpd:2.4/httpd: possible NULL dereference
+  or SSRF in forward proxy configurations
 
-* Fri Feb 25 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.2
-- Resolves: #2059256 - CVE-2021-34798 httpd:2.4/httpd: NULL pointer dereference
-  via malformed requests
-- Resolves: #2059257 - CVE-2021-39275 httpd:2.4/httpd: out-of-bounds write in
-  ap_escape_quotes() via malicious input
-
-* Mon Jan 10 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43.1
-- Resolves: #2035062 - CVE-2021-44790 httpd:2.4/httpd: mod_lua: possible buffer
+* Mon Jan 10 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-46
+- Resolves: #2035063 - CVE-2021-44790 httpd:2.4/httpd: mod_lua: possible buffer
   overflow when parsing multipart content
 
+* Thu Jan 06 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-45
+- Resolves: #2007199 - CVE-2021-36160 httpd:2.4/httpd: mod_proxy_uwsgi:
+  out-of-bounds read via a crafted request uri-path
+- Resolves: #1972491 - CVE-2021-33193 httpd:2.4/mod_http2: Request splitting via
+  HTTP/2 method injection and mod_proxy
+
+* Mon Nov 29 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-44
+- Resolves: #1968278 - CVE-2020-35452 httpd:2.4/httpd: Single zero byte stack
+  overflow in mod_auth_digest
+- Resolves: #2001046 - Apache httpd OOME with mod_dav in RHEL 8
+- Resolves: #2005128 (CVE-2021-34798) - CVE-2021-34798 httpd: NULL pointer
+  dereference via malformed requests
+- Resolves: #1984828 - mod_proxy_hcheck piles up health checks leading to high
+  memory consumption
+- Resolves: #2005119 - CVE-2021-39275 httpd: out-of-bounds write in
+  ap_escape_quotes() via malicious input
+
 * Tue Oct 26 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-43
-- Related: #2007235 - CVE-2021-40438 httpd:2.4/httpd: mod_proxy: SSRF via
+- Related: #2007236 - CVE-2021-40438 httpd:2.4/httpd: mod_proxy: SSRF via
   a crafted request uri-path
 
 * Thu Sep 30 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-42
-- Resolves: #2007235 - CVE-2021-40438 httpd:2.4/httpd: mod_proxy: SSRF via
+- Resolves: #2007236 - CVE-2021-40438 httpd:2.4/httpd: mod_proxy: SSRF via
   a crafted request uri-path
-- Resolves: #2014063 - CVE-2021-26691 httpd:2.4/httpd: Heap overflow in
+- Resolves: #1969229 - CVE-2021-26691 httpd:2.4/httpd: Heap overflow in
   mod_session
 
 * Fri Jul 09 2021 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-41
