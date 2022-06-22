@@ -929,6 +929,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Wed Jun 22 2022 CentOS Sources <bugs@centos.org> - 2.4.37-47.el8.centos.2
+- Apply debranding changes
+
 * Wed Jun 15 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-47.2
 - Resolves: #2097247 - CVE-2020-13950 httpd:2.4/httpd: mod_proxy NULL pointer
   dereference
