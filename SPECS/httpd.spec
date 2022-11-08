@@ -960,6 +960,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Nov 08 2022 CentOS Sources <bugs@centos.org> - 2.4.37-51.el8.centos
+- Apply debranding changes
+
 * Mon Jul 25 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51
 - Resolves: #2097015 - CVE-2022-28614 httpd:2.4/httpd: out-of-bounds read via
   ap_rwrite()
