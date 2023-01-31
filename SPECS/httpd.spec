@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 47%{?dist}.1
+Release: 54%{?dist}
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -163,6 +163,8 @@ Patch88: httpd-2.4.37-r1845768+.patch
 Patch89: httpd-2.4.37-r1862410.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1984828
 Patch90: httpd-2.4.37-hcheck-mem-issues.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2017543
+Patch91: httpd-2.4.37-add-SNI-support.patch
 
 # Security fixes
 Patch200: httpd-2.4.37-r1851471.patch
@@ -216,6 +218,29 @@ Patch221: httpd-2.4.37-CVE-2021-44790.patch
 Patch222: httpd-2.4.37-CVE-2021-44224.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2064321
 Patch223: httpd-2.4.37-CVE-2022-22720.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1966738
+Patch224: httpd-2.4.37-CVE-2020-13950.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2064322
+Patch225: httpd-2.4.37-CVE-2022-22719.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2064320
+Patch226: httpd-2.4.37-CVE-2022-22721.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2065324
+Patch227: httpd-2.4.37-CVE-2022-23943.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2095002
+Patch228: httpd-2.4.37-CVE-2022-28614.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2095006
+Patch229: httpd-2.4.37-CVE-2022-28615.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2095015
+Patch230: httpd-2.4.37-CVE-2022-30522.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2095018
+Patch231: httpd-2.4.37-CVE-2022-30556.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2095020
+Patch232: httpd-2.4.37-CVE-2022-31813.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2095012
+Patch233: httpd-2.4.37-CVE-2022-29404.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2094997
+Patch234: httpd-2.4.37-CVE-2022-26377.patch
+
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -233,7 +258,7 @@ Provides: mod_dav = %{version}-%{release}, httpd-suexec = %{version}-%{release}
 Provides: httpd-mmn = %{mmn}, httpd-mmn = %{mmnisa}
 Requires: httpd-tools = %{version}-%{release}
 Requires: httpd-filesystem = %{version}-%{release}
-Requires: mod_http2
+Requires: mod_http2 >= 1.15.7-5
 Requires(pre): httpd-filesystem
 Requires(preun): systemd-units
 Requires(postun): systemd-units
@@ -297,7 +322,7 @@ Epoch: 1
 BuildRequires: openssl-devel
 Requires(pre): httpd-filesystem
 Requires: httpd = 0:%{version}-%{release}, httpd-mmn = %{mmnisa}
-Requires: sscg >= 2.2.0
+Requires: sscg >= 2.2.0, /usr/bin/hostname
 Obsoletes: stronghold-mod_ssl
 # Require an OpenSSL which supports PROFILE=SYSTEM
 Conflicts: openssl-libs < 1:1.0.1h-4
@@ -396,6 +421,7 @@ interface for storing and accessing per-user session data.
 %patch88 -p1 -b .r1845768+
 %patch89 -p1 -b .r1862410
 %patch90 -p1 -b .hcheck-mem-issues
+%patch91 -p1 -b .SNI
 
 %patch200 -p1 -b .r1851471
 %patch201 -p1 -b .CVE-2019-0211
@@ -421,6 +447,17 @@ interface for storing and accessing per-user session data.
 %patch221 -p1 -b .CVE-2021-44790
 %patch222 -p1 -b .CVE-2021-44224
 %patch223 -p1 -b .CVE-2022-22720
+%patch224 -p1 -b .CVE-2020-13950
+%patch225 -p1 -b .CVE-2022-22719
+%patch226 -p1 -b .CVE-2022-22721
+%patch227 -p1 -b .CVE-2022-23943
+%patch228 -p1 -b .CVE-2022-28614
+%patch229 -p1 -b .CVE-2022-28615
+%patch230 -p1 -b .CVE-2022-30522
+%patch231 -p1 -b .CVE-2022-30556
+%patch232 -p1 -b .CVE-2022-31813
+%patch233 -p1 -b .CVE-2022-29404
+%patch234 -p1 -b .CVE-2022-26377
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -926,8 +963,47 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Mon Mar 21 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-47.1
-- Resolves: #2065248 - CVE-2022-22720 httpd:2.4/httpd: HTTP request smuggling
+* Thu Dec 08 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-54
+- Resolves: #2095650 - Dependency from mod_http2 on httpd broken
+
+* Wed Nov 09 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-53
+- Resolves: #2050888 - httpd with SSL fails to start unless hostname command
+  was installed
+
+* Mon Sep 19 2022 Tomas Korbar <tkorbar@redhat.com> - 2.4.37-52
+- Add the SNI support in mod_proxy_wstunnel module for Apache httpd
+- Resolves: rhbz#2017543
+
+* Mon Jul 25 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51
+- Resolves: #2097015 - CVE-2022-28614 httpd:2.4/httpd: out-of-bounds read via
+  ap_rwrite()
+- Resolves: #2097031 - CVE-2022-28615 httpd:2.4/httpd: out-of-bounds read in
+  ap_strcmp_match()
+- Resolves: #2097458 - CVE-2022-30522 httpd:2.4/httpd: mod_sed: DoS
+  vulnerability
+- Resolves: #2097480 - CVE-2022-30556 httpd:2.4/httpd: mod_lua: Information
+  disclosure with websockets
+- Resolves: #2098247 - CVE-2022-31813 httpd:2.4/httpd: mod_proxy:
+  X-Forwarded-For dropped by hop-by-hop mechanism
+- Resolves: #2097451 - CVE-2022-29404 httpd:2.4/httpd: mod_lua: DoS in
+  r:parsebody
+- Resolves: #2096997 - CVE-2022-26377 httpd:2.4/httpd: mod_proxy_ajp: Possible
+  request smuggling
+
+* Tue Jun 21 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-50
+- Resolves: #2065237 - CVE-2022-22719 httpd:2.4/httpd: mod_lua: Use of
+  uninitialized value of in r:parsebody
+- Resolves: #2065267 - CVE-2022-22721 httpd:2.4/httpd: core: Possible buffer
+  overflow with very large or unlimited LimitXMLRequestBody
+- Resolves: #2065324 - CVE-2022-23943 httpd:2.4/httpd: mod_sed: Read/write
+  beyond bounds
+
+* Fri Jun 10 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-49
+- Resolves: #2090848 - CVE-2020-13950 httpd:2.4/httpd: mod_proxy NULL pointer
+  dereference
+
+* Mon Mar 21 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-48
+- Resolves: #2065249 - CVE-2022-22720 httpd:2.4/httpd: HTTP request smuggling
   vulnerability in Apache HTTP Server 2.4.52 and earlier
 
 * Thu Jan 20 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-47
