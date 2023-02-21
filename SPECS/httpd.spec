@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 51%{?dist}
+Release: 51%{?dist}.1
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -238,6 +238,12 @@ Patch232: httpd-2.4.37-CVE-2022-31813.patch
 Patch233: httpd-2.4.37-CVE-2022-29404.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2094997
 Patch234: httpd-2.4.37-CVE-2022-26377.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161773
+Patch235: httpd-2.4.37-CVE-2022-37436.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161774
+Patch236: httpd-2.4.37-CVE-2006-20001.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161777
+Patch237: httpd-2.4.37-CVE-2022-36760.patch
 
 
 License: ASL 2.0
@@ -455,6 +461,9 @@ interface for storing and accessing per-user session data.
 %patch232 -p1 -b .CVE-2022-31813
 %patch233 -p1 -b .CVE-2022-29404
 %patch234 -p1 -b .CVE-2022-26377
+%patch235 -p1 -b .CVE-2022-37436
+%patch236 -p1 -b .CVE-2006-20001
+%patch237 -p1 -b .CVE-2022-36760
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -960,8 +969,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue Nov 08 2022 CentOS Sources <bugs@centos.org> - 2.4.37-51.el8.centos
-- Apply debranding changes
+* Tue Jan 31 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51.1
+- Resolves: #2165967 - prevent sscg creating /dhparams.pem
+- Resolves: #2165976 - CVE-2006-20001 httpd: mod_dav: out-of-bounds read/write
+  of zero byte
+- Resolves: #2165977 - CVE-2022-37436 httpd: mod_proxy: HTTP response splitting
+- Resolves: #2165978 - CVE-2022-36760 httpd: mod_proxy_ajp: Possible request
+  smuggling
 
 * Mon Jul 25 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51
 - Resolves: #2097015 - CVE-2022-28614 httpd:2.4/httpd: out-of-bounds read via
