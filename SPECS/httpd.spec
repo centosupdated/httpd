@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.53
-Release: 7%{?dist}
+Release: 7%{?dist}.1
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -130,6 +130,12 @@ Patch204: httpd-2.4.53-CVE-2022-29404.patch
 Patch205: httpd-2.4.53-CVE-2022-30522.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2095018
 Patch206: httpd-2.4.53-CVE-2022-30556.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161773
+Patch207: httpd-2.4.53-CVE-2022-37436.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161774
+Patch208: httpd-2.4.53-CVE-2006-20001.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161777
+Patch209: httpd-2.4.53-CVE-2022-36760.patch
 
 License: ASL 2.0
 BuildRequires: gcc, autoconf, pkgconfig, findutils, xmlto
@@ -304,6 +310,9 @@ written in the Lua programming language.
 %patch204 -p1 -b .CVE-2022-29404
 %patch205 -p1 -b .CVE-2022-30522
 %patch206 -p1 -b .CVE-2022-30556
+%patch207 -p1 -b .CVE-2022-37436
+%patch208 -p1 -b .CVE-2006-20001
+%patch209 -p1 -b .CVE-2022-36760
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -863,6 +872,14 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Jan 31 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-7.1
+- Resolves: #2165975 - prevent sscg creating /dhparams.pem
+- Resolves: #2165970 - CVE-2006-20001 httpd: mod_dav: out-of-bounds read/write
+  of zero byte
+- Resolves: #2165973 - CVE-2022-37436 httpd: mod_proxy: HTTP response splitting
+- Resolves: #2165974 - CVE-2022-36760 httpd: mod_proxy_ajp: Possible request
+  smuggling
+
 * Wed Jul 20 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-7
 - Resolves: #2094997 - CVE-2022-26377 httpd: mod_proxy_ajp: Possible request
   smuggling
