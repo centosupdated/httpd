@@ -872,6 +872,9 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Feb 28 2023 CentOS Sources <bugs@centos.org> - 2.4.53-7.el9.centos.1
+- Apply debranding changes
+
 * Tue Jan 31 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-7.1
 - Resolves: #2165975 - prevent sscg creating /dhparams.pem
 - Resolves: #2165970 - CVE-2006-20001 httpd: mod_dav: out-of-bounds read/write
