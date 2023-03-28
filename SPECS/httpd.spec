@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.53
-Release: 7%{?dist}
+Release: 11%{?dist}
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -114,6 +114,8 @@ Patch66: httpd-2.4.51-r1892413+.patch
 Patch67: httpd-2.4.51-r1811831.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2098056
 Patch68: httpd-2.4.53-r1878890.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2151313
+Patch69: httpd-2.4.53-proxy-util-loglevel.patch
 
 # Security fixes
 # https://bugzilla.redhat.com/show_bug.cgi?id=2094997
@@ -130,6 +132,12 @@ Patch204: httpd-2.4.53-CVE-2022-29404.patch
 Patch205: httpd-2.4.53-CVE-2022-30522.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2095018
 Patch206: httpd-2.4.53-CVE-2022-30556.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161773
+Patch207: httpd-2.4.53-CVE-2022-37436.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161774
+Patch208: httpd-2.4.53-CVE-2006-20001.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2161777
+Patch209: httpd-2.4.53-CVE-2022-36760.patch
 
 License: ASL 2.0
 BuildRequires: gcc, autoconf, pkgconfig, findutils, xmlto
@@ -160,6 +168,7 @@ Requires: httpd-filesystem = %{version}-%{release}
 Requires(pre): httpd-filesystem
 Conflicts: apr < 1.5.0-1
 Conflicts: httpd < 2.4.53-3
+Conflicts: mod_http2 < 1.15.19-3
 Obsoletes: mod_proxy_uwsgi < 2.0.17.1-2
 
 %description core
@@ -212,7 +221,7 @@ Epoch: 1
 BuildRequires: openssl-devel
 Requires(pre): httpd-filesystem
 Requires: httpd-core = 0:%{version}-%{release}, httpd-mmn = %{mmnisa}
-Requires: sscg >= 2.2.0, /usr/bin/hostname
+Requires: sscg >= 3.0.0-7, /usr/bin/hostname
 # Require an OpenSSL which supports PROFILE=SYSTEM
 Conflicts: openssl-libs < 1:1.0.1h-4
 
@@ -296,6 +305,7 @@ written in the Lua programming language.
 %patch66 -p1 -b .r1892413+
 %patch67 -p1 -b .r1811831
 %patch68 -p1 -b .r1878890
+%patch69 -p1 -b .proxyutil-loglevel
 
 %patch200 -p1 -b .CVE-2022-26377
 %patch201 -p1 -b .CVE-2022-28615
@@ -304,6 +314,9 @@ written in the Lua programming language.
 %patch204 -p1 -b .CVE-2022-29404
 %patch205 -p1 -b .CVE-2022-30522
 %patch206 -p1 -b .CVE-2022-30556
+%patch207 -p1 -b .CVE-2022-37436
+%patch208 -p1 -b .CVE-2006-20001
+%patch209 -p1 -b .CVE-2022-36760
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -863,6 +876,22 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Mon Jan 30 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-11
+- Resolves: #2162500 - CVE-2006-20001 httpd: mod_dav: out-of-bounds read/write
+  of zero byte
+- Resolves: #2162486 - CVE-2022-37436 httpd: mod_proxy: HTTP response splitting
+- Resolves: #2162510 - CVE-2022-36760 httpd: mod_proxy_ajp: Possible request
+  smuggling
+
+* Tue Jan 24 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-10
+- Resolves: #2160667 - prevent sscg creating /dhparams.pem
+
+* Thu Dec 08 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-9
+- Resolves: #2143176 - Dependency from mod_http2 on httpd broken
+
+* Tue Dec 06 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-8
+- Resolves: #2151313 - reduce AH03408 log level from WARNING to INFO
+
 * Wed Jul 20 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-7
 - Resolves: #2094997 - CVE-2022-26377 httpd: mod_proxy_ajp: Possible request
   smuggling
