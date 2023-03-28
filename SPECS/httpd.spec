@@ -876,6 +876,9 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue Mar 28 2023 CentOS Sources <bugs@centos.org> - 2.4.53-11.el9.centos
+- Apply debranding changes
+
 * Mon Jan 30 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-11
 - Resolves: #2162500 - CVE-2006-20001 httpd: mod_dav: out-of-bounds read/write
   of zero byte
