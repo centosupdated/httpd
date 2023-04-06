@@ -876,6 +876,9 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Thu Apr 06 2023 CentOS Sources <bugs@centos.org> - 2.4.53-7.el9.centos.5
+- Apply debranding changes
+
 * Thu Mar 16 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-7.5
 - Resolves: #2177751 - CVE-2023-25690 httpd: HTTP request splitting with
   mod_rewrite and mod_proxy
