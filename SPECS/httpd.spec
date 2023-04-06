@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 51%{?dist}.1
+Release: 51%{?dist}.5
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -244,7 +244,8 @@ Patch235: httpd-2.4.37-CVE-2022-37436.patch
 Patch236: httpd-2.4.37-CVE-2006-20001.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2161777
 Patch237: httpd-2.4.37-CVE-2022-36760.patch
-
+# https://bugzilla.redhat.com/show_bug.cgi?id=2176209
+Patch238: httpd-2.4.37-CVE-2023-25690.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -464,6 +465,7 @@ interface for storing and accessing per-user session data.
 %patch235 -p1 -b .CVE-2022-37436
 %patch236 -p1 -b .CVE-2006-20001
 %patch237 -p1 -b .CVE-2022-36760
+%patch238 -p1 -b .CVE-2023-25690
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -969,8 +971,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue Feb 21 2023 CentOS Sources <bugs@centos.org> - 2.4.37-51.el8.centos.1
-- Apply debranding changes
+* Sat Mar 18 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51.5
+- Resolves: #2177747 - CVE-2023-25690 httpd:2.4/httpd: HTTP request splitting
+  with mod_rewrite and mod_proxy
 
 * Tue Jan 31 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51.1
 - Resolves: #2165967 - prevent sscg creating /dhparams.pem
