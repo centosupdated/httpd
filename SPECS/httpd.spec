@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.53
-Release: 7%{?dist}.1
+Release: 7%{?dist}.5
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -136,6 +136,8 @@ Patch207: httpd-2.4.53-CVE-2022-37436.patch
 Patch208: httpd-2.4.53-CVE-2006-20001.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2161777
 Patch209: httpd-2.4.53-CVE-2022-36760.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2176209
+Patch210: httpd-2.4.53-CVE-2023-25690.patch
 
 License: ASL 2.0
 BuildRequires: gcc, autoconf, pkgconfig, findutils, xmlto
@@ -166,6 +168,7 @@ Requires: httpd-filesystem = %{version}-%{release}
 Requires(pre): httpd-filesystem
 Conflicts: apr < 1.5.0-1
 Conflicts: httpd < 2.4.53-3
+Conflicts: mod_http2 < 1.15.19-3%{?dist}.4
 Obsoletes: mod_proxy_uwsgi < 2.0.17.1-2
 
 %description core
@@ -313,6 +316,7 @@ written in the Lua programming language.
 %patch207 -p1 -b .CVE-2022-37436
 %patch208 -p1 -b .CVE-2006-20001
 %patch209 -p1 -b .CVE-2022-36760
+%patch210 -p1 -b .CVE-2023-25690
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -872,8 +876,9 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue Feb 28 2023 CentOS Sources <bugs@centos.org> - 2.4.53-7.el9.centos.1
-- Apply debranding changes
+* Thu Mar 16 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-7.5
+- Resolves: #2177751 - CVE-2023-25690 httpd: HTTP request splitting with
+  mod_rewrite and mod_proxy
 
 * Tue Jan 31 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-7.1
 - Resolves: #2165975 - prevent sscg creating /dhparams.pem
