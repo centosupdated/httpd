@@ -879,6 +879,9 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Tue May 16 2023 CentOS Sources <bugs@centos.org> - 2.4.53-11.el9.centos.5
+- Apply debranding changes
+
 * Fri Apr 28 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-11.5
 - Resolves: #2190324 - mod_rewrite regression with CVE-2023-25690
 
