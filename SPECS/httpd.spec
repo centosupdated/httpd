@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 51%{?dist}.5
+Release: 56%{?dist}.4
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -163,6 +163,8 @@ Patch88: httpd-2.4.37-r1845768+.patch
 Patch89: httpd-2.4.37-r1862410.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1984828
 Patch90: httpd-2.4.37-hcheck-mem-issues.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2017543
+Patch91: httpd-2.4.37-add-SNI-support.patch
 
 # Security fixes
 Patch200: httpd-2.4.37-r1851471.patch
@@ -263,7 +265,7 @@ Provides: mod_dav = %{version}-%{release}, httpd-suexec = %{version}-%{release}
 Provides: httpd-mmn = %{mmn}, httpd-mmn = %{mmnisa}
 Requires: httpd-tools = %{version}-%{release}
 Requires: httpd-filesystem = %{version}-%{release}
-Requires: mod_http2
+Requires: mod_http2 >= 1.15.7-5
 Requires(pre): httpd-filesystem
 Requires(preun): systemd-units
 Requires(postun): systemd-units
@@ -327,7 +329,7 @@ Epoch: 1
 BuildRequires: openssl-devel
 Requires(pre): httpd-filesystem
 Requires: httpd = 0:%{version}-%{release}, httpd-mmn = %{mmnisa}
-Requires: sscg >= 2.2.0
+Requires: sscg >= 3.0.0-7, /usr/bin/hostname
 Obsoletes: stronghold-mod_ssl
 # Require an OpenSSL which supports PROFILE=SYSTEM
 Conflicts: openssl-libs < 1:1.0.1h-4
@@ -426,6 +428,7 @@ interface for storing and accessing per-user session data.
 %patch88 -p1 -b .r1845768+
 %patch89 -p1 -b .r1862410
 %patch90 -p1 -b .hcheck-mem-issues
+%patch91 -p1 -b .SNI
 
 %patch200 -p1 -b .r1851471
 %patch201 -p1 -b .CVE-2019-0211
@@ -971,20 +974,30 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Thu Apr 06 2023 CentOS Sources <bugs@centos.org> - 2.4.37-51.el8.centos.5
-- Apply debranding changes
-
-* Sat Mar 18 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51.5
-- Resolves: #2177747 - CVE-2023-25690 httpd:2.4/httpd: HTTP request splitting
+* Sat Mar 18 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-56.4
+- Resolves: #2177748 - CVE-2023-25690 httpd:2.4/httpd: HTTP request splitting
   with mod_rewrite and mod_proxy
 
-* Tue Jan 31 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51.1
-- Resolves: #2165967 - prevent sscg creating /dhparams.pem
-- Resolves: #2165976 - CVE-2006-20001 httpd: mod_dav: out-of-bounds read/write
+* Tue Jan 31 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-56
+- Resolves: #2162499 - CVE-2006-20001 httpd: mod_dav: out-of-bounds read/write
   of zero byte
-- Resolves: #2165977 - CVE-2022-37436 httpd: mod_proxy: HTTP response splitting
-- Resolves: #2165978 - CVE-2022-36760 httpd: mod_proxy_ajp: Possible request
+- Resolves: #2162485 - CVE-2022-37436 httpd: mod_proxy: HTTP response splitting
+- Resolves: #2162509 - CVE-2022-36760 httpd: mod_proxy_ajp: Possible request
   smuggling
+
+* Thu Jan 26 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-55
+- Resolves: #2155961 - prevent sscg creating /dhparams.pem
+
+* Thu Dec 08 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-54
+- Resolves: #2095650 - Dependency from mod_http2 on httpd broken
+
+* Wed Nov 09 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-53
+- Resolves: #2050888 - httpd with SSL fails to start unless hostname command
+  was installed
+
+* Mon Sep 19 2022 Tomas Korbar <tkorbar@redhat.com> - 2.4.37-52
+- Add the SNI support in mod_proxy_wstunnel module for Apache httpd
+- Resolves: rhbz#2017543
 
 * Mon Jul 25 2022 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-51
 - Resolves: #2097015 - CVE-2022-28614 httpd:2.4/httpd: out-of-bounds read via
