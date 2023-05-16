@@ -13,7 +13,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.53
-Release: 11%{?dist}.4
+Release: 11%{?dist}.5
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -879,8 +879,8 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Tue May 09 2023 CentOS Sources <bugs@centos.org> - 2.4.53-11.el9.centos.4
-- Apply debranding changes
+* Fri Apr 28 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-11.5
+- Resolves: #2190324 - mod_rewrite regression with CVE-2023-25690
 
 * Sat Mar 18 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.53-11.4
 - Resolves: #2177752 - CVE-2023-25690 httpd: HTTP request splitting with
