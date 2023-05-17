@@ -974,6 +974,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Wed May 17 2023 CentOS Sources <bugs@centos.org> - 2.4.37-56.el8.centos.6
+- Apply debranding changes
+
 * Thu Apr 27 2023 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-56.6
 - Resolves: #2190133 - mod_rewrite regression with CVE-2023-25690
 
